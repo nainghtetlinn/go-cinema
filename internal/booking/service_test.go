@@ -10,9 +10,7 @@ import (
 )
 
 func TestConcurrentBooking_ExactlyOneWins(t *testing.T) {
-	store := NewRedisStore(redis.NewClient(&redis.Options{
-		Addr: "localhost:6379",
-	}))
+	store := NewRedisStore(redis.NewClient(&redis.Options{Addr: "localhost:6379"}))
 	svc := NewService(store)
 
 	const numGoroutines = 100_000 // 100k users trying to book a seat at the same time
@@ -27,7 +25,7 @@ func TestConcurrentBooking_ExactlyOneWins(t *testing.T) {
 	for i := range numGoroutines {
 		go func(userNum int) {
 			defer wg.Done()
-			err := svc.Book(Booking{
+			_, err := svc.Book(Booking{
 				MovieID: "screen-1",
 				SeatID:  "A1",
 				UserID:  uuid.New().String(),
